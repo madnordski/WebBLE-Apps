@@ -45,6 +45,16 @@
     let device;
     let commandAspect;
     let statusAspect;
+    let writePending = false;
+
+    /** Enable command buttons only when connected and no write is pending. */
+    function updateCommandButtons() {
+      const enabled = !!(device && device.gatt.connected && commandAspect && !writePending);
+      pingButton.disabled = !enabled;
+      for ( const button of movementButtons ) {
+        button.disabled = !enabled;
+      }
+    }
 
     /** Enable controls only when characteristic discovery is complete. */
     function setConnected(connected) {
@@ -88,6 +98,7 @@
       if ( device ) {
         device.removeEventListener('gattserverdisconnected', onDisconnected);
       }
+      writePending = false;
       commandAspect = null;
       statusAspect = null;
       device = null;
@@ -145,17 +156,32 @@
         onDisconnected();
         return;
       }
+      if ( writePending ) {
+        return;
+      }
+      const aspect = commandAspect;
+      writePending = true;
+      updateCommandButtons();
       try {
         response.textContent = 'Waiting...';
-        await commandAspect.writeValueWithResponse(
+        await aspect.writeValueWithResponse(
           new TextEncoder().encode(command));
       }
       catch ( error ) {
         console.error(error);
+        if ( commandAspect !== aspect ) {
+          return;
+        }
         if ( !device || !device.gatt.connected ) {
           onDisconnected();
         }
         response.textContent = error.message;
+      }
+      finally {
+        if ( commandAspect === aspect ) {
+          writePending = false;
+          updateCommandButtons();
+        }
       }
     }
 
