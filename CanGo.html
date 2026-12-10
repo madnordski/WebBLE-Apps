@@ -26,6 +26,8 @@
   <button id="retract" disabled>Retract</button>
   <button id="battery" disabled>Read battery</button>
   <button id="resetReason" disabled>Reset / uptime</button>
+  <p><label><input type="checkbox" id="idleDetach" disabled> Idle Detach</label></p>
+  <p>Servo: <span id="servoState">--</span></p>
   <p>Battery: <span id="voltage">--</span></p>
   <p>Response: <span id="response">--</span></p>
   <script>
@@ -38,6 +40,9 @@
     const disconnectButton = document.getElementById('disconnect');
     const pingButton = document.getElementById('ping');
     const movementButtons = ['extend', 'retract', 'battery', 'resetReason'].map(id => document.getElementById(id));
+    const idleDetach = document.getElementById('idleDetach');
+    const servoState = document.getElementById('servoState');
+    let idleKnown = false;
     const voltage = document.getElementById('voltage');
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
@@ -51,6 +56,7 @@
     function updateCommandButtons() {
       const enabled = !!(device && device.gatt.connected && commandAspect && !writePending);
       pingButton.disabled = !enabled;
+      idleDetach.disabled = !enabled || !idleKnown;
       for ( const button of movementButtons ) {
         button.disabled = !enabled;
       }
@@ -61,6 +67,7 @@
       connectButton.disabled = connected;
       disconnectButton.disabled = !connected;
       pingButton.disabled = !connected;
+      idleDetach.disabled = !connected || !idleKnown;
       for ( const button of movementButtons ) {
         button.disabled = !connected;
       }
@@ -72,7 +79,17 @@
      */
     function displayStatus(value) {
       const message = new TextDecoder().decode(value);
-      if ( message.startsWith('BAT ') ) {
+      if ( message.startsWith('IDLE ') ) {
+        const [, mode, state] = message.split(' ');
+        idleDetach.checked = mode === 'ON';
+        servoState.textContent = state;
+        idleKnown = true;
+        updateCommandButtons();
+        if ( response.textContent === 'Waiting...' ) {
+          response.textContent = 'Servo status';
+        }
+      }
+      else if ( message.startsWith('BAT ') ) {
         voltage.textContent = message.slice(4) + ' V';
         if ( response.textContent === 'Waiting...' ) {
           response.textContent = 'Battery read';
@@ -99,6 +116,9 @@
         device.removeEventListener('gattserverdisconnected', onDisconnected);
       }
       writePending = false;
+      idleKnown = false;
+      idleDetach.checked = false;
+      servoState.textContent = '--';
       commandAspect = null;
       statusAspect = null;
       device = null;
@@ -129,6 +149,7 @@
         await statusAspect.startNotifications();
         displayStatus(await statusAspect.readValue());
         setConnected(true);
+        await sendCommand('SERVO_STATUS');
       }
       catch ( error ) {
         console.error(error);
@@ -185,6 +206,12 @@
       }
     }
 
+    idleDetach.addEventListener('change', () => {
+      const requested = idleDetach.checked;
+      // Display the confirmed firmware setting until its response arrives.
+      idleDetach.checked = !requested;
+      sendCommand(requested ? 'IDLE ON' : 'IDLE OFF');
+    });
     connectButton.addEventListener('click', connectToDevice);
     disconnectButton.addEventListener('click', disconnectDevice);
     pingButton.addEventListener('click', () => sendCommand('PING'));
