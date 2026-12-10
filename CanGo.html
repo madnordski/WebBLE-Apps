@@ -25,6 +25,7 @@
   <button id="extend" disabled>Extend</button>
   <button id="retract" disabled>Retract</button>
   <button id="battery" disabled>Read battery</button>
+  <button id="resetReason" disabled>Reset / uptime</button>
   <p>Battery: <span id="voltage">--</span></p>
   <p>Response: <span id="response">--</span></p>
   <script>
@@ -36,7 +37,7 @@
     const connectButton = document.getElementById('connect');
     const disconnectButton = document.getElementById('disconnect');
     const pingButton = document.getElementById('ping');
-    const movementButtons = ['extend', 'retract', 'battery'].map(id => document.getElementById(id));
+    const movementButtons = ['extend', 'retract', 'battery', 'resetReason'].map(id => document.getElementById(id));
     const voltage = document.getElementById('voltage');
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
@@ -164,6 +165,7 @@
     movementButtons[0].addEventListener('click', () => sendCommand('EXTEND'));
     movementButtons[1].addEventListener('click', () => sendCommand('RETRACT'));
     movementButtons[2].addEventListener('click', () => sendCommand('BATTERY'));
+    movementButtons[3].addEventListener('click', () => sendCommand('RESET_REASON'));
   </script>
 </body>
 </html>
