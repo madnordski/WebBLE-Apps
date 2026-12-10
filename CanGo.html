@@ -67,7 +67,7 @@
         statusAspect.removeEventListener('characteristicvaluechanged', onStatus);
       }
       if ( device ) {
-        device.removeEventListener('gattservicedisconnected', onDisconnected);
+        device.removeEventListener('gattserverdisconnected', onDisconnected);
       }
       commandAspect = null;
       statusAspect = null;
@@ -89,7 +89,7 @@
           filters: [{name: deviceName}],
           optionalServices: [serviceUUID]
         });
-        device.addEventListener('gattservicedisconnected', onDisconnected);
+        device.addEventListener('gattserverdisconnected', onDisconnected);
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService(serviceUUID);
         commandAspect = await service.getCharacteristic(commandUUID);
@@ -114,12 +114,17 @@
       if ( device && device.gatt.connected ) {
         device.gatt.disconnect();
       }
+      onDisconnected();
     }
 
     /** Send a command using an acknowledged GATT write.
      * @param {string} command ASCII command text.
      */
     async function sendCommand(command) {
+      if ( !device || !device.gatt.connected || !commandAspect ) {
+        onDisconnected();
+        return;
+      }
       try {
         response.textContent = 'Waiting...';
         await commandAspect.writeValueWithResponse(
@@ -127,6 +132,9 @@
       }
       catch ( error ) {
         console.error(error);
+        if ( !device || !device.gatt.connected ) {
+          onDisconnected();
+        }
         response.textContent = error.message;
       }
     }
