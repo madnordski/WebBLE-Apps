@@ -1,5 +1,5 @@
 <!--
-    CanGo.html -- BLE communication test for Can-Go.
+    CanGo.html -- BLE hardware integration for Can-Go.
     Serve over HTTPS or localhost in a Web Bluetooth capable browser.
     $Revision$
     $Date$
@@ -22,6 +22,10 @@
   <button id="disconnect" disabled>Disconnect</button>
   <p id="connection">Disconnected</p>
   <button id="ping" disabled>Ping</button>
+  <button id="extend" disabled>Extend</button>
+  <button id="retract" disabled>Retract</button>
+  <button id="battery" disabled>Read battery</button>
+  <p>Battery: <span id="voltage">--</span></p>
   <p>Response: <span id="response">--</span></p>
   <script>
     const deviceName = 'CanGo';
@@ -32,6 +36,8 @@
     const connectButton = document.getElementById('connect');
     const disconnectButton = document.getElementById('disconnect');
     const pingButton = document.getElementById('ping');
+    const movementButtons = ['extend', 'retract', 'battery'].map(id => document.getElementById(id));
+    const voltage = document.getElementById('voltage');
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
 
@@ -44,6 +50,9 @@
       connectButton.disabled = connected;
       disconnectButton.disabled = !connected;
       pingButton.disabled = !connected;
+      for ( const button of movementButtons ) {
+        button.disabled = !connected;
+      }
       connection.textContent = connected ? 'Connected' : 'Disconnected';
     }
 
@@ -51,7 +60,16 @@
      * @param {DataView} value ASCII response bytes.
      */
     function displayStatus(value) {
-      response.textContent = new TextDecoder().decode(value);
+      const message = new TextDecoder().decode(value);
+      if ( message.startsWith('BAT ') ) {
+        voltage.textContent = message.slice(4) + ' V';
+        if ( response.textContent === 'Waiting...' ) {
+          response.textContent = 'Battery read';
+        }
+      }
+      else {
+        response.textContent = message;
+      }
     }
 
     /** Handle status notifications from Can-Go.
@@ -74,6 +92,7 @@
       device = null;
       setConnected(false);
       response.textContent = '--';
+      voltage.textContent = '--';
     }
 
     /** Discover both characteristics and subscribe before enabling commands. */
@@ -142,6 +161,9 @@
     connectButton.addEventListener('click', connectToDevice);
     disconnectButton.addEventListener('click', disconnectDevice);
     pingButton.addEventListener('click', () => sendCommand('PING'));
+    movementButtons[0].addEventListener('click', () => sendCommand('EXTEND'));
+    movementButtons[1].addEventListener('click', () => sendCommand('RETRACT'));
+    movementButtons[2].addEventListener('click', () => sendCommand('BATTERY'));
   </script>
 </body>
 </html>
