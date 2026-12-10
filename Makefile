@@ -6,7 +6,7 @@
 REPO = WebBLE-Apps
 
 # Files to publish, relative to this development directory.
-FILES = CanGo.html Makefile
+FILES = CanGo.html index.html Makefile
 MESSAGE = Update Can-Go WebBLE application
 
 .DEFAULT_GOAL := publish
