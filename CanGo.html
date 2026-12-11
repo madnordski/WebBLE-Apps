@@ -28,6 +28,19 @@
   <button id="resetReason" disabled>Reset / uptime</button>
   <p>Battery: <span id="voltage">--</span></p>
   <p>Response: <span id="response">--</span></p>
+  <details>
+    <summary>Calibration</summary>
+    <p>Commanded pulse: <span id="commanded">--</span> µs</p>
+    <p>Retracted: <span id="inPulse">--</span> µs; Extended: <span id="outPulse">--</span> µs</p>
+    <label>Position <input id="position" type="range" min="1000" max="2200" step="5" value="1500" disabled></label>
+    <output id="positionValue">1500</output> µs
+    <button id="move" disabled>Move</button>
+    <p><button id="setIn" disabled>Set retracted</button><button id="setOut" disabled>Set extended</button></p>
+    <label>Movement interval (ms) <input id="duration" type="number" min="100" max="5000" step="10" value="500" disabled></label>
+    <button id="setTime" disabled>Apply interval</button>
+    <p><button id="save" disabled>Save configuration</button></p>
+    <p>Changes are temporary until saved. Position is commanded, not measured.</p>
+  </details>
   <script>
     const deviceName = 'CanGo';
     const serviceUUID = 'b6c01e20-8f32-4c61-9d45-8a10f82a7100';
@@ -42,6 +55,10 @@
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
 
+    const position = document.getElementById('position');
+    const duration = document.getElementById('duration');
+    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'save'].map(id => document.getElementById(id));
+    let configKnown = false;
     let device;
     let commandAspect;
     let statusAspect;
@@ -51,6 +68,7 @@
     function updateCommandButtons() {
       const enabled = !!(device && device.gatt.connected && commandAspect && !writePending);
       pingButton.disabled = !enabled;
+      for ( const control of calibrationControls ) control.disabled = !enabled || !configKnown;
       for ( const button of movementButtons ) {
         button.disabled = !enabled;
       }
@@ -64,6 +82,7 @@
       for ( const button of movementButtons ) {
         button.disabled = !connected;
       }
+      updateCommandButtons();
       connection.textContent = connected ? 'Connected' : 'Disconnected';
     }
 
@@ -72,7 +91,19 @@
      */
     function displayStatus(value) {
       const message = new TextDecoder().decode(value);
-      if ( message.startsWith('BAT ') ) {
+      if ( /^C\d+,\d+,\d+,\d+$/.test(message) ) {
+        const [inPulse, outPulse, interval, commanded] = message.slice(1).split(',').map(Number);
+        document.getElementById('inPulse').textContent = inPulse;
+        document.getElementById('outPulse').textContent = outPulse;
+        document.getElementById('commanded').textContent = commanded;
+        position.value = commanded;
+        document.getElementById('positionValue').textContent = commanded;
+        duration.value = interval;
+        configKnown = true;
+        updateCommandButtons();
+        response.textContent = 'Configuration read';
+      }
+      else if ( message.startsWith('BAT ') ) {
         voltage.textContent = message.slice(4) + ' V';
         if ( response.textContent === 'Waiting...' ) {
           response.textContent = 'Battery read';
@@ -99,6 +130,8 @@
         device.removeEventListener('gattserverdisconnected', onDisconnected);
       }
       writePending = false;
+      configKnown = false;
+      for ( const id of ['inPulse', 'outPulse', 'commanded'] ) document.getElementById(id).textContent = '--';
       commandAspect = null;
       statusAspect = null;
       device = null;
@@ -129,6 +162,7 @@
         await statusAspect.startNotifications();
         displayStatus(await statusAspect.readValue());
         setConnected(true);
+        await sendCommand('CONFIG');
       }
       catch ( error ) {
         console.error(error);
@@ -185,6 +219,16 @@
       }
     }
 
+    position.addEventListener('input', () => {
+      document.getElementById('positionValue').textContent = position.value;
+    });
+    document.getElementById('move').addEventListener('click', () => sendCommand('POS ' + position.value));
+    document.getElementById('setIn').addEventListener('click', () => sendCommand('SET_IN'));
+    document.getElementById('setOut').addEventListener('click', () => sendCommand('SET_OUT'));
+    document.getElementById('setTime').addEventListener('click', () => {
+      if ( duration.reportValidity() ) sendCommand('TIME ' + duration.value);
+    });
+    document.getElementById('save').addEventListener('click', () => sendCommand('SAVE'));
     connectButton.addEventListener('click', connectToDevice);
     disconnectButton.addEventListener('click', disconnectDevice);
     pingButton.addEventListener('click', () => sendCommand('PING'));
