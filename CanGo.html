@@ -39,6 +39,10 @@
     <p><button id="setIn" disabled>Set retracted</button><button id="setOut" disabled>Set extended</button></p>
     <label>Movement interval (ms) <input id="duration" type="number" min="100" max="5000" step="10" value="500" disabled></label>
     <button id="setTime" disabled>Apply interval</button>
+    
+    <label>Voltage Calibration (V) <input id="voltage" type="number" min="0.0001" max="2.0" step="0.0010" value="1.0" disabled></label>
+    <button id="setVCF" disabled>Apply VCF</button>
+
     <p><button id="save" disabled>Save configuration</button></p>
     <p>Changes are temporary until saved. Position is commanded, not measured.</p>
   </details>
