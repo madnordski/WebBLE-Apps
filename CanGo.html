@@ -40,8 +40,8 @@
     <label>Movement interval (ms) <input id="duration" type="number" min="100" max="5000" step="10" value="500" disabled></label>
     <button id="setTime" disabled>Apply interval</button>
     
-    <label>Voltage Calibration (V) <input id="voltage" type="number" min="0.0001" max="2.0" step="0.0010" value="1.0" disabled></label>
-    <button id="setVCF" disabled>Apply VCF</button>
+    <p><label>Voltage Calibration (V) <input id="voltage" type="number" min="0.0001" max="2.0" step="0.0010" value="1.0" disabled></label>
+    <button id="setVCF" disabled>Apply VCF</button></p>
 
     <p><button id="save" disabled>Save configuration</button></p>
     <p>Changes are temporary until saved. Position is commanded, not measured.</p>
@@ -62,7 +62,8 @@
 
     const position = document.getElementById('position');
     const duration = document.getElementById('duration');
-    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'save'].map(id => document.getElementById(id));
+    const setvcf = document.getElementById('setVCF');
+    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'setVCF', 'save'].map(id => document.getElementById(id));
     let configKnown = false;
     let device;
     let commandAspect;
@@ -235,6 +236,9 @@
     document.getElementById('setOut').addEventListener('click', () => sendCommand('SET_OUT'));
     document.getElementById('setTime').addEventListener('click', () => {
       if ( duration.reportValidity() ) sendCommand('TIME ' + duration.value);
+    });
+    document.getElementById('setVCF').addEventListener('click', () => {
+      if ( setvcf.reportValidity() ) sendCommand('VCF ' + duration.value);
     });
     document.getElementById('save').addEventListener('click', () => sendCommand('SAVE'));
     connectButton.addEventListener('click', connectToDevice);
