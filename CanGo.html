@@ -238,7 +238,7 @@
       if ( duration.reportValidity() ) sendCommand('TIME ' + duration.value);
     });
     document.getElementById('setVCF').addEventListener('click', () => {
-      if ( setvcf.reportValidity() ) sendCommand('VCF ' + duration.value);
+      if ( setvcf.reportValidity() ) sendCommand('VCF ' + setvcf.value);
     });
     document.getElementById('save').addEventListener('click', () => sendCommand('SAVE'));
     connectButton.addEventListener('click', connectToDevice);
