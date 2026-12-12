@@ -138,6 +138,9 @@
       setConnected(false);
       response.textContent = '--';
       voltage.textContent = '--';
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // Refreshes after 1 second
     }
 
     /** Discover both characteristics and subscribe before enabling commands. */
