@@ -24,7 +24,7 @@
   <button id="ping" disabled>Ping</button>
   <button id="extend" disabled>Extend</button>
   <button id="retract" disabled>Retract</button>
-  <button id="max" disabled>Dump</button>
+  <button id="dump" disabled>Dump</button>
   <button id="battery" disabled>Read battery</button>
   <button id="resetReason" disabled>Reset / uptime</button>
   <p>Battery: <span id="voltage">--</span></p>
@@ -51,7 +51,7 @@
     const connectButton = document.getElementById('connect');
     const disconnectButton = document.getElementById('disconnect');
     const pingButton = document.getElementById('ping');
-    const movementButtons = ['extend', 'retract', 'max', 'battery', 'resetReason'].map(id => document.getElementById(id));
+    const movementButtons = ['extend', 'retract', 'dump', 'battery', 'resetReason'].map(id => document.getElementById(id));
     const voltage = document.getElementById('voltage');
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
