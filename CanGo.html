@@ -40,7 +40,7 @@
     <label>Movement interval (ms) <input id="duration" type="number" min="100" max="5000" step="10" value="500" disabled></label>
     <button id="setTime" disabled>Apply interval</button>
     
-    <p><label>Voltage Calibration Factor <input id="voltage" type="number" min="0.001" max="2.0" step="0.001" value="1.0" disabled></label>
+    <p><label>Voltage Calibration Factor <input id="vcf" type="number" min="0.001" max="2.0" step="0.001" value="1.0" disabled></label>
     <button id="setVCF" disabled>Apply VCF</button></p>
 
     <p><button id="save" disabled>Save configuration</button></p>
@@ -62,8 +62,8 @@
 
     const position = document.getElementById('position');
     const duration = document.getElementById('duration');
-    const setvcf = document.getElementById('vcf');
-    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'vcf', 'save'].map(id => document.getElementById(id));
+    const vcf = document.getElementById('vcf');
+    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'vcf', 'setVCF', 'save'].map(id => document.getElementById(id));
     let configKnown = false;
     let device;
     let commandAspect;
@@ -107,7 +107,7 @@
         document.getElementById('positionValue').textContent = commanded;
         duration.value = interval;
 	console.log("vcf = ", vcfIn);    
-	setvcf.value = vcfIn / 1000.0;  
+	vcf.value = vcfIn / 1000.0;  
         configKnown = true;
         updateCommandButtons();
         response.textContent = 'Configuration read';
@@ -241,7 +241,7 @@
       if ( duration.reportValidity() ) sendCommand('TIME ' + duration.value);
     });
     document.getElementById('setVCF').addEventListener('click', () => {
-      if ( setvcf.reportValidity() ) sendCommand('VCF ' + setvcf.value);
+      if ( vcf.reportValidity() ) sendCommand('VCF ' + setvcf.value);
     });
     document.getElementById('save').addEventListener('click', () => sendCommand('SAVE'));
     connectButton.addEventListener('click', connectToDevice);
