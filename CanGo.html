@@ -14,21 +14,42 @@
     body { font-family: sans-serif; text-align: center; margin: 2rem; }
     button { font-size: 1rem; padding: 0.6rem 1rem; margin: 0.2rem; }
     #response { font-size: 1.5rem; font-weight: bold; }
+  
+body { font-family: sans-serif; text-align:center; margin:1rem; background:#faf9f5; color:#303633; }
+main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:700px; margin:auto; }
+main button { background:#fff; border:2px solid #68766d; border-radius:12px; padding:8px; font:inherit; cursor:pointer; }
+main button svg { width:100%; height:auto; display:block; } strong { font-size:1.25rem; } small { display:block; margin:5px; } .active { background:#e4eee2; border-color:#37694a; } .defs { position:absolute; width:0; height:0; overflow:hidden; }
+
+    main button:disabled { opacity: .55; cursor: default; }
+    #voltage { padding: .2em .5em; border-radius: .3em; background: #ddd; color: #222; }
+    #response { font-size: 1rem; }
+    details { margin-top: 1rem; }
   </style>
 </head>
 <body>
   <h1>Can-Go</h1>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<!-- Common overhead car geometry; bucket travels perpendicular to track. -->
+<g id="track"><path d="M8 52H312 M8 108H312" stroke="#8d8b83" stroke-width="5"/><path d="M15 42v76 M39 42v76 M63 42v76 M87 42v76 M111 42v76 M135 42v76 M159 42v76 M183 42v76 M207 42v76 M231 42v76 M255 42v76 M279 42v76 M303 42v76" stroke="#a68a69" stroke-width="5"/><path d="M8 52H312 M8 108H312" stroke="#626766" stroke-width="3"/></g>
+<g id="chassis" stroke="#333b3a" stroke-width="2"><rect x="36" y="40" width="42" height="80" rx="5" fill="#434a48"/><rect x="242" y="40" width="42" height="80" rx="5" fill="#434a48"/><path d="M8 80H28 M292 80H312" stroke-width="8"/><rect x="25" y="45" width="270" height="70" rx="4" fill="#7b8580"/><rect x="30" y="50" width="55" height="60" fill="#a9aaa0"/><rect x="235" y="50" width="55" height="60" fill="#a9aaa0"/><rect x="85" y="51" width="150" height="60" fill="#4b5551"/></g>
+<g id="bucket" stroke="#35413c" stroke-width="2"><rect x="95" y="0" width="130" height="34" rx="3" fill="#c8d0c7"/><rect x="100" y="5" width="120" height="24" rx="2" fill="#8c9b91"/><path d="M97 31H223" stroke="#eef0e8" stroke-width="3"/></g>
+<g id="deck" stroke="#39443e" stroke-width="2"><rect x="80" y="47" width="160" height="39" rx="3" fill="#8c9d73"/><path d="M85 86H235L226 94H94Z" fill="#667752"/><rect x="126" y="53" width="68" height="20" rx="4" fill="#343c3a"/><rect x="132" y="55" width="56" height="16" rx="7" fill="#477c9a"/><path d="M182 56v14" stroke="#c6d3d6" stroke-width="4"/><rect x="91" y="56" width="12" height="10" rx="2" fill="#333"/><rect x="108" y="56" width="12" height="10" rx="2" fill="#333"/><circle cx="208" cy="61" r="6" fill="#b74938"/><circle cx="225" cy="57" r="3" fill="#5aaf60"/><circle cx="225" cy="69" r="3" fill="#e5c44b"/></g>
+<g id="can" stroke="#4e6063" stroke-width="1.5"><circle r="10" fill="#dbe4e3"/><circle r="6" fill="#aabdc0"/><path d="M-9 -4H-12 M9 -4H12" stroke-width="2"/><path d="M-3 -4Q0 -6 3 -4" fill="none" stroke="white"/></g>
+<g id="cans"><use href="#can" x="116"/><use href="#can" x="145"/><use href="#can" x="174"/><use href="#can" x="203"/></g>
+<g id="platform"><rect x="65" y="139" width="190" height="59" rx="3" fill="#d7c19a" stroke="#89744f" stroke-width="2"/><path d="M70 158H250 M70 179H250" stroke="#b9a17a"/><path d="M65 198V139H85 M235 139H255V198" fill="none" stroke="#756344" stroke-width="4"/></g>
+<g id="bin"><rect x="84" y="159" width="152" height="43" rx="4" fill="#8e9b80" stroke="#495746" stroke-width="3"/><rect x="91" y="165" width="138" height="30" rx="2" fill="#53624e"/></g>
+</defs></svg>
+<main>
+<button id="pickup" disabled><svg viewBox="0 0 320 215" aria-hidden="true"><use href="#track"/><use href="#platform"/><use href="#chassis"/><use id="pb" href="#bucket" y="79"/><use id="pc" href="#cans" y="167"/><use href="#deck"/></svg><strong>Pickup</strong><small id="pl"></small></button>
+<button id="empty" disabled><svg viewBox="0 0 320 215" aria-hidden="true"><use href="#track"/><use href="#bin"/><use href="#chassis"/><use id="eb" href="#bucket" y="79"/><use id="ec" href="#cans" y="98"/><use href="#deck"/></svg><strong>Empty</strong><small id="el"></small></button>
+</main>
+  <p>State: <strong id="state">Unknown</strong> &nbsp; Battery: <span id="voltage">--</span></p>
+  <button id="ping" disabled>Ping</button>
+  <button id="battery" disabled>Read Battery</button>
+  <button id="resetReason" disabled>Uptime</button>
   <button id="connect">Connect</button>
   <button id="disconnect" disabled>Disconnect</button>
-  <p id="connection">Disconnected</p>
-  <button id="ping" disabled>Ping</button>
-  <button id="extend" disabled>Extend</button>
-  <button id="retract" disabled>Retract</button>
-  <button id="dump" disabled>Dump</button>
-  <button id="battery" disabled>Read battery</button>
-  <button id="resetReason" disabled>Reset / uptime</button>
-  <p>Battery: <span id="voltage">--</span></p>
-  <p>Response: <span id="response">--</span></p>
+  <p><span id="connection">Disconnected</span> · <span id="response">--</span></p>
   <details>
     <summary>Calibration</summary>
     <p>Commanded pulse: <span id="commanded">--</span> µs</p>
@@ -55,7 +76,7 @@
     const connectButton = document.getElementById('connect');
     const disconnectButton = document.getElementById('disconnect');
     const pingButton = document.getElementById('ping');
-    const movementButtons = ['extend', 'retract', 'dump', 'battery', 'resetReason'].map(id => document.getElementById(id));
+    const movementButtons = ['pickup', 'empty', 'battery', 'resetReason'].map(id => document.getElementById(id));
     const voltage = document.getElementById('voltage');
     const connection = document.getElementById('connection');
     const response = document.getElementById('response');
@@ -64,11 +85,30 @@
     const duration = document.getElementById('duration');
     const vcf = document.getElementById('vcf');
     const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'vcf', 'setVCF', 'save'].map(id => document.getElementById(id));
+    let state = 'unknown';
+    const MAX_PULSE = 2400;
     let configKnown = false;
     let device;
     let commandAspect;
     let statusAspect;
     let writePending = false;
+
+
+/** Render each operation's two cartoon states. */
+function render() {
+  const pickup = state === 'extended';
+  const empty = state === 'dump';
+  document.getElementById('pb').setAttribute('y', pickup ? 105 : 79);
+  document.getElementById('pc').setAttribute('y', pickup ? 122 : 167);
+  document.getElementById('eb').setAttribute('y', empty ? 132 : 79);
+  document.getElementById('ec').setAttribute('y', empty ? 180 : 98);
+  document.getElementById('pl').textContent = pickup ? 'Retract' : 'Extend';
+  document.getElementById('el').textContent = empty ? 'Retract' : 'Dump';
+  document.getElementById('pickup').classList.toggle('active', pickup);
+  document.getElementById('empty').classList.toggle('active', empty);
+  document.getElementById('state').textContent = state.charAt(0).toUpperCase() + state.slice(1);
+}
+render();
 
     /** Enable command buttons only when connected and no write is pending. */
     function updateCommandButtons() {
@@ -76,7 +116,7 @@
       pingButton.disabled = !enabled;
       for ( const control of calibrationControls ) control.disabled = !enabled || !configKnown;
       for ( const button of movementButtons ) {
-        button.disabled = !enabled;
+        button.disabled = !enabled || ((button.id === 'pickup' || button.id === 'empty') && !configKnown);
       }
     }
 
@@ -108,18 +148,25 @@
         duration.value = interval;
 	console.log("vcf = ", vcfIn);    
 	vcf.value = vcfIn / 1000.0;  
+        state = commanded === inPulse ? 'retracted' :
+                commanded === MAX_PULSE ? 'dump' :
+                commanded === outPulse ? 'extended' : 'unknown';
+        render();
         configKnown = true;
         updateCommandButtons();
         response.textContent = 'Configuration read';
       }
       else if ( message.startsWith('BAT ') ) {
         voltage.textContent = message.slice(4) + ' V';
+        const volts = Number(message.slice(4));
+        voltage.style.backgroundColor = !Number.isFinite(volts) ? '#ddd' :
+          volts >= 3.76 ? '#8bd49a' : volts >= 3.45 ? '#f5d45b' : '#f18b85';
         if ( response.textContent === 'Waiting...' ) {
           response.textContent = 'Battery read';
         }
       }
       else {
-        response.textContent = message;
+        response.textContent = message.replace(/ COMMANDED$/, '');
       }
     }
 
@@ -147,6 +194,9 @@
       setConnected(false);
       response.textContent = '--';
       voltage.textContent = '--';
+      voltage.style.backgroundColor = '#ddd';
+      state = 'unknown';
+      render();
       setTimeout(() => {
         window.location.reload();
       }, 1000); // Refreshes after 1 second
@@ -248,11 +298,12 @@
     connectButton.addEventListener('click', connectToDevice);
     disconnectButton.addEventListener('click', disconnectDevice);
     pingButton.addEventListener('click', () => sendCommand('PING'));
-    movementButtons[0].addEventListener('click', () => sendCommand('EXTEND'));
-    movementButtons[1].addEventListener('click', () => sendCommand('RETRACT'));
-    movementButtons[2].addEventListener('click', () => sendCommand('MAX'));
-    movementButtons[3].addEventListener('click', () => sendCommand('BATTERY'));
-    movementButtons[4].addEventListener('click', () => sendCommand('RESET_REASON'));
+    document.getElementById('pickup').addEventListener('click', () =>
+      sendCommand(state === 'extended' ? 'RETRACT' : 'EXTEND'));
+    document.getElementById('empty').addEventListener('click', () =>
+      sendCommand(state === 'dump' ? 'RETRACT' : 'MAX'));
+    document.getElementById('battery').addEventListener('click', () => sendCommand('BATTERY'));
+    document.getElementById('resetReason').addEventListener('click', () => sendCommand('RESET_REASON'));
   </script>
 </body>
 </html>
