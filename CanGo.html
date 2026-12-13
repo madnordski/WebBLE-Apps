@@ -40,7 +40,7 @@
     <label>Movement interval (ms) <input id="duration" type="number" min="100" max="5000" step="10" value="500" disabled></label>
     <button id="setTime" disabled>Apply interval</button>
     
-    <p><label>Voltage Calibration (V) <input id="voltage" type="number" min="0.0001" max="2.0" step="0.0010" value="1.0" disabled></label>
+    <p><label>Voltage Calibration Factor <input id="voltage" type="number" min="0.001" max="2.0" step="0.001" value="1.0" disabled></label>
     <button id="setVCF" disabled>Apply VCF</button></p>
 
     <p><button id="save" disabled>Save configuration</button></p>
@@ -62,8 +62,8 @@
 
     const position = document.getElementById('position');
     const duration = document.getElementById('duration');
-    const setvcf = document.getElementById('setVCF');
-    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'setVCF', 'save'].map(id => document.getElementById(id));
+    const setvcf = document.getElementById('vcf');
+    const calibrationControls = ['position', 'duration', 'move', 'setIn', 'setOut', 'setTime', 'vcf', 'save'].map(id => document.getElementById(id));
     let configKnown = false;
     let device;
     let commandAspect;
@@ -96,15 +96,18 @@
      * @param {DataView} value ASCII response bytes.
      */
     function displayStatus(value) {
-      const message = new TextDecoder().decode(value);
-      if ( /^C\d+,\d+,\d+,\d+$/.test(message) ) {
-        const [inPulse, outPulse, interval, commanded] = message.slice(1).split(',').map(Number);
+	const message = new TextDecoder().decode(value);
+	console.log(message, message.length);
+	if ( /^C\d+,\d+,\d+,\d+,\d+$/.test(message) ) {
+            const [inPulse, outPulse, interval, commanded, vcfIn] = message.slice(1).split(',').map(Number);
         document.getElementById('inPulse').textContent = inPulse;
         document.getElementById('outPulse').textContent = outPulse;
         document.getElementById('commanded').textContent = commanded;
         position.value = commanded;
         document.getElementById('positionValue').textContent = commanded;
         duration.value = interval;
+	console.log("vcf = ", vcfIn);    
+	setvcf.value = vcfIn / 1000.0;  
         configKnown = true;
         updateCommandButtons();
         response.textContent = 'Configuration read';
