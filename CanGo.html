@@ -242,7 +242,7 @@
     });
     document.getElementById('setVCF').addEventListener('click', () => {
        if ( vcf.reportValidity() )
-	   sendCommand('VCF ' + Math.rout(vcf.value * 1000));
+	   sendCommand('VCF ' + Math.round(vcf.value * 1000));
     });
     document.getElementById('save').addEventListener('click', () => sendCommand('SAVE'));
     connectButton.addEventListener('click', connectToDevice);
